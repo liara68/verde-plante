@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riwayat Pesanan | VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="dash">
+<div id="navbar"></div>
+<section><div class="container" id="wrap"></div></section>
+<div id="footer"></div>
+<script src="../js/db.js"></script><script src="../js/layout.js"></script>
+<script>
+const u=VP.requireRole("customer");if(u){
+const orders=VP.orders().filter(o=>o.userId===u.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+document.getElementById('wrap').innerHTML=`<h1 style="margin-bottom:20px">Riwayat Pesanan</h1>${VPUI.custTabs('orders')}`+(orders.length?`<div class="box tbl"><table><tr><th>Kode</th><th>Tanggal</th><th>Item</th><th>Pembayaran</th><th>Total</th><th>Status</th><th></th></tr>${orders.map(o=>`<tr><td><b>${o.code}</b></td><td>${VP.fdate(o.createdAt)}</td><td>${o.items.reduce((s,i)=>s+i.qty,0)}</td><td>${o.method}</td><td>${VP.rupiah(o.total)}</td><td>${VPUI.statusPill(o.status)}</td><td><a class="btn btn-outline btn-sm" href="order-detail.html?id=${o.id}">Detail</a></td></tr>`).join('')}</table></div>`:'<div class="empty"><i class="fa-solid fa-box-open"></i><p>Kamu belum punya pesanan.</p><a href="../shop.html" class="btn btn-primary" style="margin-top:12px">Mulai Belanja</a></div>');
+}
+</script></body></html>

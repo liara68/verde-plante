@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Produk | Admin VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="../css/admin.css"></head>
+<body data-root="../"><div class="layout"><aside id="sidebar"></aside><div class="main"><div id="topbar"></div><div class="content">
+<div class="panel"><div class="bar"><input type="search" id="s" placeholder="Cari produk..."><select id="fc"></select><button class="btn" id="add" style="margin-left:auto"><i class="fa-solid fa-plus"></i> Tambah Produk</button></div><div class="tbl" id="tb"></div></div>
+<div class="modal" id="m"><form class="mbox" id="f" novalidate><h3 id="mt">Tambah Produk</h3><div id="fe" class="alert" style="display:none"></div><input type="hidden" id="id">
+<div class="grid2"><div class="fg"><label for="name">Nama produk</label><input id="name"></div><div class="fg"><label for="cat">Kategori</label><select id="cat"></select></div></div>
+<div class="grid2"><div class="fg"><label for="price">Harga (Rp)</label><input id="price" type="number" min="0"></div><div class="fg"><label for="stock">Stok</label><input id="stock" type="number" min="0"></div></div>
+<div class="fg"><label for="desc">Deskripsi</label><textarea id="desc" rows="3"></textarea></div><div class="fg"><label for="care">Panduan perawatan</label><textarea id="care" rows="2"></textarea></div>
+<div class="fg"><label><input type="checkbox" id="best" style="width:auto"> Tandai sebagai Best Seller</label></div>
+<div class="fg"><label for="img">Gambar (JPG/PNG/WEBP/SVG, maks. 500 KB)</label><input id="img" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml"><img id="prev" class="prev" alt="Pratinjau" style="display:none"></div>
+<div class="mfoot"><button type="button" class="btn o" id="cx">Batal</button><button class="btn" type="submit">Simpan</button></div></form></div>
+</div></div></div>
+<script src="../js/db.js"></script><script src="../js/admin.js"></script>
+<script>
+if(ADM.mount("products","Produk")){
+
+const cats=VP.cats();const cn=id=>(cats.find(c=>c.id===id)||{}).name||'-';let imgData=null;
+fc.innerHTML='<option value="0">Semua kategori</option>'+cats.map(c=>`<option value="${c.id}">${VP.esc(c.name)}</option>`).join('');cat.innerHTML=cats.map(c=>`<option value="${c.id}">${VP.esc(c.name)}</option>`).join('');
+const imgSrc=p=>p.image.startsWith('data:')?p.image:'../'+p.image;
+function render(){const k=s.value.toLowerCase();const r=VP.prods().filter(p=>(+fc.value===0||p.categoryId===+fc.value)&&p.name.toLowerCase().includes(k));
+ tb.innerHTML='<table><tr><th>Gambar</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>'+(r.map(p=>`<tr><td><img src="${imgSrc(p)}" alt=""></td><td><b>${VP.esc(p.name)}</b>${p.bestSeller?' <span class="pill s-selesai">Best Seller</span>':''}</td><td>${VP.esc(cn(p.categoryId))}</td><td>${VP.rupiah(p.price)}</td><td class="${p.stock<=10?'warn':''}">${p.stock}</td><td class="acts"><button class="btn o sm" data-e="${p.id}"><i class="fa-solid fa-pen"></i> Edit</button><button class="btn d sm" data-d="${p.id}"><i class="fa-solid fa-trash"></i> Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">Tidak ada produk.</td></tr>')+'</table>';
+ tb.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>open(+b.dataset.e));tb.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>del(+b.dataset.d));}
+function open(id){const p=id?VP.prods().find(x=>x.id===id):null;mt.textContent=p?'Edit Produk':'Tambah Produk';fe.style.display='none';imgData=null;img.value='';
+ document.getElementById('id').value=p?p.id:'';document.getElementById('name').value=p?p.name:'';cat.value=p?p.categoryId:cats[0].id;price.value=p?p.price:'';stock.value=p?p.stock:'';desc.value=p?p.description:'';care.value=p?p.care:'';best.checked=p?p.bestSeller:false;
+ prev.style.display=p?'block':'none';if(p)prev.src=imgSrc(p);ADM.modal('m',true);}
+function del(id){const p=VP.prods().find(x=>x.id===id);if(VP.orders().some(o=>o.items.some(i=>i.productId===id))){alert('Produk "'+p.name+'" sudah pernah dipesan sehingga tidak dapat dihapus agar riwayat pesanan tetap utuh. Atur stok menjadi 0 jika tidak ingin dijual.');return;}
+ if(confirm('Hapus produk "'+p.name+'"?')){VP.set(VP.K.prods,VP.prods().filter(x=>x.id!==id));VP.toast('Produk dihapus.');render();}}
+img.onchange=()=>{const f=img.files[0];if(!f)return;const ok=['image/jpeg','image/png','image/webp','image/svg+xml'];
+ if(!ok.includes(f.type)){fe.textContent='Format gambar harus JPG, PNG, WEBP, atau SVG.';fe.style.display='block';img.value='';return;}
+ if(f.size>512000){fe.textContent='Ukuran gambar maksimal 500 KB.';fe.style.display='block';img.value='';return;}
+ fe.style.display='none';const r=new FileReader();r.onload=()=>{imgData=r.result;prev.src=imgData;prev.style.display='block';};r.readAsDataURL(f);};
+f.onsubmit=e=>{e.preventDefault();const er=[];const pr=+price.value,st=+stock.value;
+ if(document.getElementById('name').value.trim().length<3)er.push('Nama produk minimal 3 karakter.');if(!(pr>0))er.push('Harga harus lebih dari 0.');if(!Number.isInteger(st)||st<0||stock.value==='')er.push('Stok harus bilangan bulat ≥ 0.');if(desc.value.trim().length<10)er.push('Deskripsi minimal 10 karakter.');
+ if(er.length){fe.innerHTML=er.join('<br>');fe.style.display='block';return;}
+ const ps=VP.prods();const id=+document.getElementById('id').value;
+ const data={name:document.getElementById('name').value.trim(),categoryId:+cat.value,price:pr,stock:st,description:desc.value.trim(),care:care.value.trim()||'Ikuti petunjuk perawatan umum tanaman.',bestSeller:best.checked};
+ if(id){const p=ps.find(x=>x.id===id);Object.assign(p,data);if(imgData)p.image=imgData;}else ps.push({id:VP.nextId(ps),...data,image:imgData||'assets/img/monstera-deliciosa.svg',createdAt:new Date().toISOString()});
+ try{VP.set(VP.K.prods,ps);}catch(x){fe.textContent='Penyimpanan penuh. Gunakan gambar yang lebih kecil.';fe.style.display='block';return;}
+ ADM.modal('m',false);VP.toast('Produk disimpan.');render();};
+add.onclick=()=>open(0);cx.onclick=()=>ADM.modal('m',false);[s,fc].forEach(el=>el.oninput=render);render();
+
+}
+</script></body></html>

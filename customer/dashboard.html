@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Saya | VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="dash">
+<div id="navbar"></div>
+<section><div class="container" id="wrap"></div></section>
+<div id="footer"></div>
+<script src="../js/db.js"></script><script src="../js/layout.js"></script>
+<script>
+const u=VP.requireRole("customer");if(u){
+const orders=VP.orders().filter(o=>o.userId===u.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+const spent=orders.filter(o=>o.status!=='Dibatalkan').reduce((s,o)=>s+o.total,0);
+document.getElementById('wrap').innerHTML=`<h1 style="margin-bottom:6px">Halo, ${VP.esc(u.name.split(' ')[0])}!</h1><p style="color:var(--muted);margin-bottom:20px">Kelola profil dan pantau pesananmu di sini.</p>${VPUI.custTabs('dashboard')}
+<div class="grid g3" style="margin-bottom:28px"><div class="stat"><span>Total pesanan</span><b>${orders.length}</b></div><div class="stat"><span>Pesanan aktif</span><b>${orders.filter(o=>['Pending','Diproses','Dikirim'].includes(o.status)).length}</b></div><div class="stat"><span>Total belanja</span><b>${VP.rupiah(spent)}</b></div></div>
+<div class="grid g2" style="align-items:start"><div class="box"><h3>Profil</h3><p><b>${VP.esc(u.name)}</b></p><p>${VP.esc(u.email)}</p><p>${VP.esc(u.phone||'-')}</p><p style="color:var(--muted)">${VP.esc(u.address||'Alamat belum diisi')}</p><a href="profile.html" class="btn btn-outline btn-sm" style="margin-top:14px">Edit Profil</a></div>
+<div class="box"><h3>Pesanan Terbaru</h3>${orders.length?`<div class="tbl"><table><tr><th>Kode</th><th>Total</th><th>Status</th></tr>${orders.slice(0,4).map(o=>`<tr><td><a href="order-detail.html?id=${o.id}" style="color:var(--leaf);font-weight:700">${o.code}</a></td><td>${VP.rupiah(o.total)}</td><td>${VPUI.statusPill(o.status)}</td></tr>`).join('')}</table></div><a href="orders.html" class="btn btn-outline btn-sm" style="margin-top:14px">Semua pesanan</a>`:'<div class="empty"><p>Belum ada pesanan.</p><a href="../shop.html" class="btn btn-primary btn-sm">Belanja sekarang</a></div>'}</div></div>`;
+}
+</script></body></html>

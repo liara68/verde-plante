@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pesanan | Admin VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="../css/admin.css"></head>
+<body data-root="../"><div class="layout"><aside id="sidebar"></aside><div class="main"><div id="topbar"></div><div class="content">
+<div class="panel"><div class="bar"><input type="search" id="s" placeholder="Cari kode / nama..."><select id="fs"><option value="">Semua status</option><option>Pending</option><option>Diproses</option><option>Dikirim</option><option>Selesai</option><option>Dibatalkan</option></select></div><div class="tbl" id="tb"></div></div>
+<div class="modal" id="m"><div class="mbox" id="mb"></div></div>
+</div></div></div>
+<script src="../js/db.js"></script><script src="../js/admin.js"></script>
+<script>
+if(ADM.mount("orders","Pesanan")){
+
+const ST=['Pending','Diproses','Dikirim','Selesai','Dibatalkan'];const pill=s=>`<span class="pill s-${s.toLowerCase()}">${s}</span>`;
+function render(){const k=s.value.toLowerCase();const r=VP.orders().filter(o=>(!fs.value||o.status===fs.value)&&(o.code+o.name).toLowerCase().includes(k)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+ tb.innerHTML='<table><tr><th>Kode</th><th>Tanggal</th><th>Pelanggan</th><th>Metode</th><th>Total</th><th>Status</th><th>Aksi</th></tr>'+(r.map(o=>`<tr><td><b>${o.code}</b></td><td>${VP.fdate(o.createdAt)}</td><td>${VP.esc(o.name)}</td><td>${o.method}</td><td>${VP.rupiah(o.total)}</td><td>${pill(o.status)}</td><td class="acts"><button class="btn o sm" data-v="${o.id}">Detail</button>${o.status==='Dibatalkan'?`<button class="btn d sm" data-d="${o.id}"><i class="fa-solid fa-trash"></i></button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Tidak ada pesanan.</td></tr>')+'</table>';
+ tb.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(+b.dataset.v));
+ tb.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('Hapus permanen pesanan yang sudah dibatalkan ini?')){VP.set(VP.K.orders,VP.orders().filter(o=>o.id!==+b.dataset.d));VP.toast('Pesanan dihapus.');render();}});}
+function view(id){const o=VP.orders().find(x=>x.id===id);const u=VP.users().find(x=>x.id===o.userId)||{};const locked=o.status==='Dibatalkan'||o.status==='Selesai';
+ mb.innerHTML=`<h3>Pesanan ${o.code}</h3><p class="muted">${VP.fdate(o.createdAt)} · Akun: ${VP.esc(u.email||'-')}</p>
+ <p style="margin-top:10px"><b>${VP.esc(o.name)}</b> · ${VP.esc(o.phone)}<br>${VP.esc(o.address)}${o.notes?'<br><i>Catatan: '+VP.esc(o.notes)+'</i>':''}</p>
+ <div class="tbl" style="margin:14px 0"><table><tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th></tr>${o.items.map(i=>`<tr><td>${VP.esc(i.name)}</td><td>${VP.rupiah(i.price)}</td><td>${i.qty}</td><td>${VP.rupiah(i.price*i.qty)}</td></tr>`).join('')}<tr><td colspan="3"><b>Total</b></td><td><b>${VP.rupiah(o.total)}</b></td></tr></table></div>
+ <p>Pembayaran: <b>${o.method}</b> (${VP.esc(o.payStatus)}) — simulasi</p>
+ <div class="fg" style="margin-top:14px"><label for="ns">Ubah status</label><select id="ns" ${locked?'disabled':''}>${ST.map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select>${locked?'<small class="muted">Pesanan '+o.status.toLowerCase()+' tidak dapat diubah lagi.</small>':'<small class="muted">Memilih "Dibatalkan" akan mengembalikan stok produk.</small>'}</div>
+ <div class="mfoot"><button class="btn o" id="cl">Tutup</button>${locked?'':'<button class="btn" id="sv">Simpan Status</button>'}</div>`;
+ ADM.modal('m',true);document.getElementById('cl').onclick=()=>ADM.modal('m',false);
+ const sv=document.getElementById('sv');if(sv)sv.onclick=()=>{const v=document.getElementById('ns').value;if(v==='Dibatalkan'&&!confirm('Batalkan pesanan dan kembalikan stok?'))return;VP.setOrderStatus(o.id,v);ADM.modal('m',false);VP.toast('Status diperbarui: '+v);render();};}
+[s,fs].forEach(e=>e.oninput=render);render();
+
+}
+</script></body></html>

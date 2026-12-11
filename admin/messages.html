@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pesan Masuk | Admin VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="../css/admin.css"></head>
+<body data-root="../"><div class="layout"><aside id="sidebar"></aside><div class="main"><div id="topbar"></div><div class="content"><div class="panel"><div class="tbl" id="tb"></div></div><div class="modal" id="m"><div class="mbox" id="mb"></div></div></div></div></div>
+<script src="../js/db.js"></script><script src="../js/admin.js"></script>
+<script>
+if(ADM.mount("messages","Pesan Masuk")){
+
+function render(){const r=[...VP.msgs()].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+tb.innerHTML='<table><tr><th>Tanggal</th><th>Pengirim</th><th>Subjek</th><th>Aksi</th></tr>'+(r.map(m=>`<tr class="${m.read?'':'unread'}"><td>${VP.fdate(m.createdAt)}</td><td>${VP.esc(m.name)}<br><small class="muted">${VP.esc(m.email)}</small></td><td>${VP.esc(m.subject)}</td><td class="acts"><button class="btn o sm" data-v="${m.id}">Baca</button><button class="btn d sm" data-d="${m.id}"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Belum ada pesan.</td></tr>')+'</table>';
+tb.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const ms=VP.msgs();const m=ms.find(x=>x.id===+b.dataset.v);m.read=true;VP.set(VP.K.msgs,ms);
+ mb.innerHTML=`<h3>${VP.esc(m.subject)}</h3><p class="muted">Dari ${VP.esc(m.name)} (${VP.esc(m.email)}) · ${VP.fdate(m.createdAt)}</p><p style="margin:16px 0;white-space:pre-wrap">${VP.esc(m.message)}</p><div class="mfoot"><a class="btn o" href="mailto:${encodeURIComponent(m.email)}?subject=Re:%20${encodeURIComponent(m.subject)}">Balas via Email</a><button class="btn" id="cl">Tutup</button></div>`;
+ ADM.modal('m',true);document.getElementById('cl').onclick=()=>{ADM.modal('m',false);ADM.mount('messages','Pesan Masuk');render();};});
+tb.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('Hapus pesan ini?')){VP.set(VP.K.msgs,VP.msgs().filter(m=>m.id!==+b.dataset.d));ADM.mount('messages','Pesan Masuk');render();}});}
+render();
+
+}
+</script></body></html>

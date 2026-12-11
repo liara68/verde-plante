@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profil Saya | VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="dash">
+<div id="navbar"></div>
+<section><div class="container" id="wrap"></div></section>
+<div id="footer"></div>
+<script src="../js/db.js"></script><script src="../js/layout.js"></script>
+<script>
+const u=VP.requireRole("customer");if(u){
+document.getElementById('wrap').innerHTML=`<h1 style="margin-bottom:20px">Profil Saya</h1>${VPUI.custTabs('profile')}
+<form class="box" id="f" style="max-width:640px" novalidate><div id="fe" class="alert err-box" style="display:none"></div>
+<div class="fg"><label for="name">Nama lengkap</label><input id="name" value="${VP.esc(u.name)}"></div>
+<div class="fg"><label for="email">Email (tidak dapat diubah)</label><input id="email" value="${VP.esc(u.email)}" disabled></div>
+<div class="fg"><label for="phone">Nomor telepon</label><input id="phone" value="${VP.esc(u.phone||'')}"></div>
+<div class="fg"><label for="address">Alamat</label><textarea id="address" rows="3">${VP.esc(u.address||'')}</textarea></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><p style="margin-bottom:12px;color:var(--muted)">Ganti password (kosongkan jika tidak ingin mengubah)</p>
+<div class="fg"><label for="pw">Password baru</label><input id="pw" type="password" autocomplete="new-password"></div>
+<button class="btn btn-primary" type="submit">Simpan Perubahan</button></form>`;
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();const er=[];
+ if(v('name').length<3)er.push('Nama minimal 3 karakter.');if(!/^[0-9+\-\s]{9,16}$/.test(v('phone')))er.push('Nomor telepon tidak valid.');if(pw.value&&pw.value.length<6)er.push('Password baru minimal 6 karakter.');
+ const b=document.getElementById('fe');if(er.length){b.innerHTML=er.join('<br>');b.style.display='block';return;}b.style.display='none';
+ const us=VP.users();const x=us.find(i=>i.id===u.id);x.name=v('name');x.phone=v('phone');x.address=v('address');if(pw.value)x.password=VP.hash(pw.value);VP.set(VP.K.users,us);VP.toast('Profil berhasil diperbarui.');setTimeout(()=>location.reload(),700);};
+}
+</script></body></html>

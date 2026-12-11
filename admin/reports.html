@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan Penjualan | Admin VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="../css/admin.css"></head>
+<body data-root="../"><div class="layout"><aside id="sidebar"></aside><div class="main"><div id="topbar"></div><div class="content">
+<h2 class="print-title">Laporan Penjualan — VERDÉ PLANTÉ</h2>
+<div class="panel noprint"><div class="bar"><div><label for="from">Dari tanggal</label><input type="date" id="from"></div><div><label for="to">Sampai tanggal</label><input type="date" id="to"></div><div><label for="mon">Atau per bulan</label><input type="month" id="mon"></div><button class="btn o" id="rs">Reset</button><button class="btn" id="pr" style="margin-left:auto"><i class="fa-solid fa-print"></i> Cetak Laporan</button></div></div>
+<div class="stats" style="grid-template-columns:repeat(3,1fr)" id="stats"></div>
+<div class="panel"><h3 id="per">Semua periode</h3><div class="tbl" id="tb"></div><p class="muted" style="margin-top:10px;font-size:.85rem">Laporan menghitung pesanan dengan status selain "Dibatalkan".</p></div>
+</div></div></div>
+<script src="../js/db.js"></script><script src="../js/admin.js"></script>
+<script>
+if(ADM.mount("reports","Laporan Penjualan")){
+
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+function render(){let r=VP.orders().filter(o=>o.status!=='Dibatalkan');let label='Semua periode';
+ if(mon.value){r=r.filter(o=>ymd(o.createdAt).slice(0,7)===mon.value);label='Bulan '+mon.value;}
+ else{if(from.value)r=r.filter(o=>ymd(o.createdAt)>=from.value);if(to.value)r=r.filter(o=>ymd(o.createdAt)<=to.value);if(from.value||to.value)label=(from.value||'...')+' s/d '+(to.value||'...');}
+ r.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));per.textContent='Periode: '+label;
+ const rev=r.reduce((s,o)=>s+o.total,0),qty=r.reduce((s,o)=>s+o.items.reduce((a,i)=>a+i.qty,0),0);
+ stats.innerHTML=[['fa-receipt','Total Transaksi',r.length],['fa-wallet','Total Pendapatan',VP.rupiah(rev)],['fa-seedling','Produk Terjual',qty]].map(([i,l,v])=>`<div class="stat"><i class="fa-solid ${i}"></i><span>${l}</span><b>${v}</b></div>`).join('');
+ tb.innerHTML='<table><tr><th>Tanggal</th><th>Kode</th><th>Pelanggan</th><th>Metode</th><th>Item</th><th>Status</th><th>Total</th></tr>'+(r.map(o=>`<tr><td>${VP.fdate(o.createdAt)}</td><td>${o.code}</td><td>${VP.esc(o.name)}</td><td>${o.method}</td><td>${o.items.reduce((a,i)=>a+i.qty,0)}</td><td>${o.status}</td><td>${VP.rupiah(o.total)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Tidak ada transaksi pada periode ini.</td></tr>')+`<tr><td colspan="6"><b>Total</b></td><td><b>${VP.rupiah(rev)}</b></td></tr></table>`;}
+[from,to].forEach(e=>e.onchange=()=>{mon.value='';render();});mon.onchange=()=>{from.value='';to.value='';render();};
+rs.onclick=()=>{from.value=to.value=mon.value='';render();};pr.onclick=()=>window.print();render();
+
+}
+</script></body></html>

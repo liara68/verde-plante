@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout | VERDÉ PLANTÉ</title><link rel="icon" href="assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css"></head>
+<body data-root="" data-page="cart">
+<div id="navbar"></div>
+
+<div class="page-head"><div class="container"><h1>Checkout</h1></div></div>
+<section><div class="container" id="wrap"></div></section>
+
+<div id="footer"></div>
+<script src="js/db.js"></script><script src="js/layout.js"></script>
+<script>
+
+const u=VP.requireRole('customer');
+if(u){
+const items=VP.cart.detailed();const W=document.getElementById('wrap');
+if(!items.length){W.innerHTML='<div class="empty"><i class="fa-solid fa-bag-shopping"></i><p>Keranjang kosong, tidak ada yang bisa di-checkout.</p><a class="btn btn-primary" href="shop.html" style="margin-top:14px">Ke Shop</a></div>';}
+else{
+const total=items.reduce((s,i)=>s+i.p.price*i.qty,0);
+W.innerHTML=`<form id="f" class="cart-wrap" novalidate><div><div class="alert info"><i class="fa-solid fa-circle-info"></i> Pembayaran di website ini hanya <b>simulasi</b> untuk tugas kuliah, tidak terhubung ke bank atau payment gateway sungguhan.</div>
+<div class="box"><h3>Data Penerima</h3><div id="fe" class="alert err-box" style="display:none"></div>
+<div class="fg"><label for="name">Nama penerima</label><input id="name" value="${VP.esc(u.name)}" required></div>
+<div class="fg"><label for="phone">Nomor telepon</label><input id="phone" value="${VP.esc(u.phone||'')}" inputmode="tel" required></div>
+<div class="fg"><label for="address">Alamat lengkap</label><textarea id="address" rows="3" required>${VP.esc(u.address||'')}</textarea></div>
+<div class="fg"><label for="notes">Catatan pesanan (opsional)</label><textarea id="notes" rows="2"></textarea></div></div>
+<div class="box" style="margin-top:20px"><h3>Metode Pembayaran</h3>
+<label class="pay-opt"><input type="radio" name="m" value="Transfer Bank" checked><span><b>Transfer Bank</b><small>Transfer ke BANK DEMO 1234-5678-90 a.n. VERDÉ PLANTÉ (simulasi)</small></span></label>
+<label class="pay-opt"><input type="radio" name="m" value="QRIS"><span><b>QRIS (simulasi)</b><small>Kode QR akan ditampilkan setelah pesanan dibuat</small></span></label>
+<label class="pay-opt"><input type="radio" name="m" value="COD"><span><b>COD</b><small>Bayar tunai saat pesanan tiba</small></span></label></div></div>
+<aside class="box"><h3>Ringkasan Pesanan</h3>${items.map(i=>`<div class="sum-row"><span>${VP.esc(i.p.name)} × ${i.qty}</span><span>${VP.rupiah(i.p.price*i.qty)}</span></div>`).join('')}
+<div class="sum-row total"><span>Total Pembayaran</span><span>${VP.rupiah(total)}</span></div><button class="btn btn-primary btn-block" style="margin-top:16px" type="submit">Buat Pesanan</button><a href="cart.html" class="btn btn-outline btn-block" style="margin-top:10px">Kembali ke Keranjang</a></aside></form>`;
+document.getElementById('f').onsubmit=e=>{e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();const er=[];
+  if(v('name').length<3)er.push('Nama penerima minimal 3 karakter.');
+  if(!/^[0-9+\-\s]{9,16}$/.test(v('phone')))er.push('Nomor telepon tidak valid (9-16 digit).');
+  if(v('address').length<10)er.push('Alamat lengkap minimal 10 karakter.');
+  const box=document.getElementById('fe');if(er.length){box.innerHTML=er.join('<br>');box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const r=VP.placeOrder(u,{name:v('name'),phone:v('phone'),address:v('address'),notes:v('notes'),method:document.querySelector('input[name=m]:checked').value});
+  if(r.error){box.textContent=r.error;box.style.display='block';return;}
+  location.href='customer/order-detail.html?id='+r.order.id+'&new=1';};
+}}
+
+</script></body></html>

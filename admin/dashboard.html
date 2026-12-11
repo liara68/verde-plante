@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | Admin VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="../css/admin.css"></head>
+<body data-root="../"><div class="layout"><aside id="sidebar"></aside><div class="main"><div id="topbar"></div><div class="content">
+<div class="stats" id="stats"></div>
+<div class="panel"><h3>Grafik Penjualan (30 hari terakhir)</h3><div style="height:280px"><canvas id="ch"></canvas></div></div>
+<div class="two"><div class="panel"><h3>Pesanan Terbaru</h3><div class="tbl" id="recent"></div></div><div class="panel"><h3>Stok Menipis (≤ 10)</h3><div class="tbl" id="low"></div></div></div>
+</div></div></div>
+<script src="../js/db.js"></script><script src="../js/admin.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+if(ADM.mount("dashboard","Dashboard")){
+
+const prods=VP.prods(),orders=VP.orders(),valid=orders.filter(o=>o.status!=='Dibatalkan');
+const rev=valid.reduce((s,o)=>s+o.total,0);
+const S=[['fa-seedling','Total Produk',prods.length],['fa-tags','Total Kategori',VP.cats().length],['fa-users','Total Pelanggan',VP.users().filter(u=>u.role==='customer').length],['fa-receipt','Total Pesanan',orders.length],['fa-wallet','Total Pendapatan',VP.rupiah(rev)]];
+document.getElementById('stats').innerHTML=S.map(([i,l,v])=>`<div class="stat"><i class="fa-solid ${i}"></i><span>${l}</span><b>${v}</b></div>`).join('');
+const pill=s=>`<span class="pill s-${s.toLowerCase()}">${s}</span>`;
+document.getElementById('recent').innerHTML='<table><tr><th>Kode</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr>'+[...orders].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,6).map(o=>`<tr><td>${o.code}</td><td>${VP.esc(o.name)}</td><td>${VP.rupiah(o.total)}</td><td>${pill(o.status)}</td></tr>`).join('')+'</table>';
+const low=prods.filter(p=>p.stock<=10).sort((a,b)=>a.stock-b.stock);
+document.getElementById('low').innerHTML=low.length?'<table><tr><th>Produk</th><th>Stok</th></tr>'+low.map(p=>`<tr><td>${VP.esc(p.name)}</td><td class="${p.stock<=3?'bad':'warn'}"><b>${p.stock}</b></td></tr>`).join('')+'</table>':'<p class="muted">Semua stok aman.</p>';
+const days=[],data=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);days.push(d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'}));data.push(valid.filter(o=>{const od=new Date(o.createdAt);return od.getFullYear()===d.getFullYear()&&od.getMonth()===d.getMonth()&&od.getDate()===d.getDate();}).reduce((s,o)=>s+o.total,0));}
+new Chart(document.getElementById('ch'),{type:'line',data:{labels:days,datasets:[{label:'Pendapatan (Rp)',data,borderColor:'#456B50',backgroundColor:'rgba(145,169,139,.3)',fill:true,tension:.3,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'Rp '+v.toLocaleString('id-ID')}}}}});
+
+}
+</script></body></html>

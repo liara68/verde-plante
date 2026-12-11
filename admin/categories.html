@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kategori | Admin VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="../css/admin.css"></head>
+<body data-root="../"><div class="layout"><aside id="sidebar"></aside><div class="main"><div id="topbar"></div><div class="content">
+<div class="panel"><div class="bar"><button class="btn" id="add" style="margin-left:auto"><i class="fa-solid fa-plus"></i> Tambah Kategori</button></div><div class="tbl" id="tb"></div></div>
+<div class="modal" id="m"><form class="mbox" id="f" novalidate><h3 id="mt">Tambah Kategori</h3><div id="fe" class="alert" style="display:none"></div><input type="hidden" id="id">
+<div class="fg"><label for="name">Nama kategori</label><input id="name"></div><div class="fg"><label for="desc">Deskripsi</label><textarea id="desc" rows="3"></textarea></div>
+<div class="mfoot"><button type="button" class="btn o" id="cx">Batal</button><button class="btn" type="submit">Simpan</button></div></form></div>
+</div></div></div>
+<script src="../js/db.js"></script><script src="../js/admin.js"></script>
+<script>
+if(ADM.mount("categories","Kategori")){
+
+function render(){const ps=VP.prods();tb.innerHTML='<table><tr><th>ID</th><th>Nama</th><th>Deskripsi</th><th>Jumlah Produk</th><th>Aksi</th></tr>'+VP.cats().map(c=>`<tr><td>${c.id}</td><td><b>${VP.esc(c.name)}</b></td><td class="muted">${VP.esc(c.description)}</td><td>${ps.filter(p=>p.categoryId===c.id).length}</td><td class="acts"><button class="btn o sm" data-e="${c.id}"><i class="fa-solid fa-pen"></i> Edit</button><button class="btn d sm" data-d="${c.id}"><i class="fa-solid fa-trash"></i> Hapus</button></td></tr>`).join('')+'</table>';
+ tb.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>open(+b.dataset.e));tb.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>del(+b.dataset.d));}
+function open(id){const c=id?VP.cats().find(x=>x.id===id):null;mt.textContent=c?'Edit Kategori':'Tambah Kategori';fe.style.display='none';document.getElementById('id').value=c?c.id:'';document.getElementById('name').value=c?c.name:'';desc.value=c?c.description:'';ADM.modal('m',true);}
+function del(id){const n=VP.prods().filter(p=>p.categoryId===id).length;if(n){alert('Kategori ini masih memiliki '+n+' produk. Pindahkan atau hapus produknya terlebih dahulu.');return;}if(confirm('Hapus kategori ini?')){VP.set(VP.K.cats,VP.cats().filter(c=>c.id!==id));VP.toast('Kategori dihapus.');render();}}
+f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('name').value.trim();const id=+document.getElementById('id').value;const cs=VP.cats();
+ if(n.length<3){fe.textContent='Nama kategori minimal 3 karakter.';fe.style.display='block';return;}
+ if(cs.some(c=>c.name.toLowerCase()===n.toLowerCase()&&c.id!==id)){fe.textContent='Nama kategori sudah ada.';fe.style.display='block';return;}
+ if(id){const c=cs.find(x=>x.id===id);c.name=n;c.description=desc.value.trim();}else cs.push({id:VP.nextId(cs),name:n,description:desc.value.trim()});
+ VP.set(VP.K.cats,cs);ADM.modal('m',false);VP.toast('Kategori disimpan.');render();};
+add.onclick=()=>open(0);cx.onclick=()=>ADM.modal('m',false);render();
+
+}
+</script></body></html>

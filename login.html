@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login | VERDÉ PLANTÉ</title><link rel="icon" href="assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css"></head>
+<body data-root="" data-page="login">
+<div id="navbar"></div>
+<div class="auth"><div class="auth-img"></div><div class="auth-form"><div class="auth-box"><h1>Login</h1><p>Masuk untuk melanjutkan belanja.</p><div id="fe" class="alert err-box" style="display:none"></div><form id="f" novalidate>
+<div class="fg"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+<div class="fg"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+<button class="btn btn-primary btn-block" type="submit">Login</button></form><p style="margin-top:16px">Belum punya akun? <a href="register.html" style="color:var(--leaf);font-weight:700">Daftar</a></p>
+</div></div></div>
+<div id="footer"></div>
+<script src="js/db.js"></script><script src="js/layout.js"></script>
+<script>
+
+const cur=VP.me();if(cur)location.href=cur.role==='admin'?'admin/dashboard.html':'customer/dashboard.html';
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const b=document.getElementById('fe');
+ if(!email.value.trim()||!pw.value){b.textContent='Email dan password wajib diisi.';b.style.display='block';return;}
+ const u=VP.login(email.value,pw.value);if(!u){b.textContent='Email atau password salah.';b.style.display='block';return;}
+ const next=VP.q('next');if(u.role==='admin')location.href='admin/dashboard.html';else if(next&&/^[a-z\-\/]+\.html$/i.test(next)&&!next.includes('admin'))location.href=next.startsWith('customer')?next:next;else location.href='customer/dashboard.html';};
+
+</script></body></html>

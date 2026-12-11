@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detail Pesanan | VERDÉ PLANTÉ</title><link rel="icon" href="../assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="dash">
+<div id="navbar"></div>
+<section><div class="container" id="wrap"></div></section>
+<div id="footer"></div>
+<script src="../js/db.js"></script><script src="../js/layout.js"></script>
+<script>
+const u=VP.requireRole("customer");if(u){
+function render(){
+const o=VP.orders().find(x=>x.id===+VP.q('id')&&x.userId===u.id);const W=document.getElementById('wrap');
+if(!o){W.innerHTML='<div class="empty"><p>Pesanan tidak ditemukan.</p><a href="orders.html" class="btn btn-primary">Kembali</a></div>';return;}
+const steps=['Pending','Diproses','Dikirim','Selesai'];const idx=steps.indexOf(o.status);const ic=['fa-clock','fa-box','fa-truck','fa-check'];
+const payInfo={'Transfer Bank':'Transfer ke BANK DEMO 1234-5678-90 a.n. VERDÉ PLANTÉ (simulasi, tidak ada pembayaran nyata).','QRIS':'Pindai QRIS simulasi. Tidak ada pembayaran nyata yang diproses.','COD':'Bayar tunai ke kurir saat pesanan diterima.'}[o.method];
+W.innerHTML=`${VP.q('new')?'<div class="alert ok-box"><i class="fa-solid fa-circle-check"></i> Pesanan berhasil dibuat! Admin akan memproses pesananmu.</div>':''}
+<h1 style="margin-bottom:6px">Pesanan ${o.code}</h1><p style="color:var(--muted);margin-bottom:20px">${VP.fdate(o.createdAt)}</p>${VPUI.custTabs('orders')}
+<div class="box" style="margin-bottom:20px"><h3>Status: ${VPUI.statusPill(o.status)}</h3>${o.status==='Dibatalkan'?'<p>Pesanan ini dibatalkan.</p>':`<div class="timeline">${steps.map((s,i)=>`<div class="st ${i<=idx?'done':''}"><i class="fa-solid ${ic[i]}"></i>${s}</div>`).join('')}</div>`}</div>
+<div class="cart-wrap"><div class="box"><h3>Produk</h3><div class="tbl"><table><tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th></tr>${o.items.map(i=>`<tr><td>${VP.esc(i.name)}</td><td>${VP.rupiah(i.price)}</td><td>${i.qty}</td><td>${VP.rupiah(i.price*i.qty)}</td></tr>`).join('')}</table></div><div class="sum-row total"><span>Total</span><span>${VP.rupiah(o.total)}</span></div></div>
+<aside><div class="box" style="margin-bottom:16px"><h3>Pengiriman</h3><p><b>${VP.esc(o.name)}</b></p><p>${VP.esc(o.phone)}</p><p>${VP.esc(o.address)}</p>${o.notes?`<p style="color:var(--muted)">Catatan: ${VP.esc(o.notes)}</p>`:''}</div>
+<div class="box"><h3>Informasi Pembayaran</h3><p><b>${o.method}</b></p><p>Status: ${VP.esc(o.payStatus)}</p><p style="color:var(--muted);font-size:.9rem;margin-top:6px">${payInfo}</p>${o.status==='Pending'?'<button class="btn btn-danger btn-block" id="cancel" style="margin-top:16px">Batalkan Pesanan</button>':''}</div></aside></div>`;
+const c=document.getElementById('cancel');if(c)c.onclick=()=>{if(confirm('Batalkan pesanan ini?')){VP.setOrderStatus(o.id,'Dibatalkan');VP.toast('Pesanan dibatalkan.');render();}};
+}
+render();
+}
+</script></body></html>

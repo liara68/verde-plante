@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keranjang | VERDÉ PLANTÉ</title><link rel="icon" href="assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css"></head>
+<body data-root="" data-page="cart">
+<div id="navbar"></div>
+
+<div class="page-head"><div class="container"><h1>Keranjang Belanja</h1></div></div>
+<section><div class="container" id="wrap"></div></section>
+
+<div id="footer"></div>
+<script src="js/db.js"></script><script src="js/layout.js"></script>
+<script>
+
+function render(){
+  const items=VP.cart.detailed();const W=document.getElementById('wrap');
+  if(!items.length){W.innerHTML='<div class="empty"><i class="fa-solid fa-bag-shopping"></i><p>Keranjangmu masih kosong.</p><a class="btn btn-primary" href="shop.html" style="margin-top:14px">Mulai Belanja</a></div>';VPUI.updateCartBadge();return;}
+  const total=items.reduce((s,i)=>s+i.p.price*i.qty,0);
+  W.innerHTML=`<div class="cart-wrap"><div class="box">${items.map(i=>`<div class="ci"><img src="${VPUI.img(i.p)}" alt="${VP.esc(i.p.name)}"><div><h4><a href="product-detail.html?id=${i.p.id}">${VP.esc(i.p.name)}</a></h4><small>${VP.rupiah(i.p.price)} / item · stok ${i.p.stock}</small><div style="margin-top:8px"><div class="qty"><button data-m="${i.p.id}" aria-label="Kurangi">−</button><input value="${i.qty}" readonly aria-label="Jumlah"><button data-p="${i.p.id}" aria-label="Tambah">+</button></div></div></div>
+  <div class="sub">${VP.rupiah(i.p.price*i.qty)}<br><button class="rm" data-r="${i.p.id}"><i class="fa-regular fa-trash-can"></i> Hapus</button></div></div>`).join('')}</div>
+  <aside class="box"><h3>Ringkasan</h3><div class="sum-row"><span>Jumlah item</span><span>${items.reduce((s,i)=>s+i.qty,0)}</span></div><div class="sum-row"><span>Ongkir</span><span>Gratis (simulasi)</span></div><div class="sum-row total"><span>Total Pembayaran</span><span>${VP.rupiah(total)}</span></div>
+  <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:16px">Checkout</a><button class="btn btn-outline btn-block" id="clr" style="margin-top:10px">Kosongkan Keranjang</button></aside></div>`;
+  W.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=items.find(x=>x.p.id==b.dataset.m);VP.cart.setQty(i.p.id,i.qty-1);render();});
+  W.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=items.find(x=>x.p.id==b.dataset.p);if(i.qty>=i.p.stock){VP.toast('Jumlah melebihi stok.','err');return;}VP.cart.setQty(i.p.id,i.qty+1);render();});
+  W.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{VP.cart.remove(+b.dataset.r);render();});
+  document.getElementById('clr').onclick=()=>{if(confirm('Kosongkan seluruh keranjang?')){VP.cart.clear();render();}};
+  VPUI.updateCartBadge();
+}
+render();
+
+</script></body></html>

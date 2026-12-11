@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home | VERDÉ PLANTÉ</title><link rel="icon" href="assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css"></head>
+<body data-root="" data-page="home">
+<div id="navbar"></div>
+
+<section class="hero"><div class="container hero-in"><div>
+<h1>Bring Nature Into Your Space.</h1>
+<p>VERDÉ PLANTÉ menyediakan tanaman hias indoor dan outdoor, pot, media tanam, dan perlengkapan perawatan, dipilih dengan teliti dan dikirim dalam kondisi segar.</p>
+<a href="shop.html" class="btn btn-primary">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+<div class="hero-stats"><div><b id="stProd">17</b><span>Pilihan produk</span></div><div><b>6</b><span>Kategori</span></div><div><b>100%</b><span>Tanaman sehat</span></div></div></div>
+<div class="hero-img"><img src="assets/img/hero.svg" alt="Tanaman indoor dalam pot"></div></div></section>
+<section class="bg-white"><div class="container"><div class="sec-head"><h2>Belanja per Kategori</h2><p>Temukan tanaman dan perlengkapan sesuai kebutuhan ruanganmu.</p></div><div class="grid g3" id="cats"></div></div></section>
+<section><div class="container"><div class="row-head"><h2>Best Seller</h2><a href="shop.html" class="btn btn-outline btn-sm">Lihat semua</a></div><div class="grid g4" id="best"></div></div></section>
+<section class="bg-white"><div class="container"><div class="row-head"><h2>New Arrivals</h2><a href="shop.html?sort=new" class="btn btn-outline btn-sm">Lihat semua</a></div><div class="grid g4" id="newest"></div></div></section>
+<section class="bg-soft"><div class="container"><div class="sec-head"><h2>Kenapa VERDÉ PLANTÉ?</h2></div><div class="grid g2" style="gap:32px 48px">
+<div class="feat"><i class="fa-solid fa-seedling"></i><div><h3>Tanaman Sehat Terpilih</h3><p>Setiap tanaman diperiksa sebelum dikirim agar tiba dalam kondisi segar.</p></div></div>
+<div class="feat"><i class="fa-solid fa-box-open"></i><div><h3>Kemasan Aman</h3><p>Dikemas dengan pelindung daun dan media tanam yang tidak tumpah.</p></div></div>
+<div class="feat"><i class="fa-solid fa-book-open"></i><div><h3>Panduan Perawatan</h3><p>Setiap produk dilengkapi tips perawatan yang mudah diikuti pemula.</p></div></div>
+<div class="feat"><i class="fa-solid fa-headset"></i><div><h3>Konsultasi Ramah</h3><p>Bingung memilih? Tim kami siap membantu lewat halaman kontak.</p></div></div></div></div></section>
+<section><div class="container"><div class="row-head"><h2>Plant Care Tips</h2><a href="plant-care.html" class="btn btn-outline btn-sm">Baca semua</a></div><div class="grid g3">
+<div class="tip"><img src="assets/img/monstera-deliciosa.svg" alt="Monstera"><div><h3>Merawat Monstera</h3><p>Beri cahaya terang tidak langsung dan siram saat tanah bagian atas mengering.</p></div></div>
+<div class="tip"><img src="assets/img/snake-plant.svg" alt="Snake plant"><div><h3>Lidah Mertua Tahan Banting</h3><p>Cukup siram dua minggu sekali. Kelebihan air adalah musuh utamanya.</p></div></div>
+<div class="tip"><img src="assets/img/echeveria.svg" alt="Sukulen"><div><h3>Rahasia Sukulen Cantik</h3><p>Butuh banyak cahaya dan media tanam yang cepat kering.</p></div></div></div></div></section>
+<section class="bg-white"><div class="container"><div class="sec-head"><h2>Kata Pelanggan</h2></div><div class="grid g3">
+<div class="quote"><div class="stars">★★★★★</div><p>Monstera-nya sampai dengan daun utuh dan segar. Kemasannya rapi sekali.</p><b>Sari Wulandari</b><span>Bogor</span></div>
+<div class="quote"><div class="stars">★★★★★</div><p>Panduan perawatannya jelas, jadi saya yang pemula berani beli banyak tanaman.</p><b>Budi Santoso</b><span>Jakarta</span></div>
+<div class="quote"><div class="stars">★★★★☆</div><p>Pot keramiknya cantik dan kokoh. Pengiriman cepat dan respons admin ramah.</p><b>Dewi Anggraini</b><span>Bandung</span></div></div></div></section>
+<section class="newsletter"><div class="container"><h2>Dapatkan Tips Tanaman Mingguan</h2><p>Berlangganan newsletter untuk info produk baru dan tips perawatan.</p>
+<form class="nl-form" id="nl"><input type="email" id="nlEmail" placeholder="Alamat email kamu" required aria-label="Email"><button class="btn btn-light" type="submit">Berlangganan</button></form></div></section>
+
+<div id="footer"></div>
+<script src="js/db.js"></script><script src="js/layout.js"></script>
+<script>
+
+const prods=VP.prods();document.getElementById('stProd').textContent=prods.length;
+const icons={1:'fa-house',2:'fa-sun',3:'fa-seedling',4:'fa-spa',5:'fa-box-open',6:'fa-droplet'};
+document.getElementById('cats').innerHTML=VP.cats().map(c=>`<a class="cat-card" href="shop.html?cat=${c.id}"><i class="fa-solid ${icons[c.id]||'fa-leaf'}"></i><h3>${VP.esc(c.name)}</h3><p>${VP.esc(c.description)}</p></a>`).join('');
+document.getElementById('best').innerHTML=prods.filter(p=>p.bestSeller).slice(0,4).map(VPUI.productCard).join('');
+document.getElementById('newest').innerHTML=[...prods].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,4).map(VPUI.productCard).join('');
+VPUI.bindAdd();
+document.getElementById('nl').onsubmit=e=>{e.preventDefault();const em=document.getElementById('nlEmail').value.trim();const l=VP.get(VP.K.news);if(!l.includes(em)){l.push(em);VP.set(VP.K.news,l);}VP.toast('Terima kasih! Kamu sudah berlangganan.');e.target.reset();};
+
+</script></body></html>

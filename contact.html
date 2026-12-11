@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact | VERDÉ PLANTÉ</title><link rel="icon" href="assets/img/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css"></head>
+<body data-root="" data-page="contact">
+<div id="navbar"></div>
+
+<div class="page-head"><div class="container"><h1>Hubungi Kami</h1><p>Ada pertanyaan seputar tanaman atau pesanan? Kirim pesan.</p></div></div>
+<section><div class="container split" style="align-items:start"><div>
+<div class="info-item"><i class="fa-solid fa-location-dot"></i><div><b>Alamat Toko</b>Jl. Kebun Raya No. 12, Bogor, Jawa Barat</div></div>
+<div class="info-item"><i class="fa-solid fa-envelope"></i><div><b>Email</b>hello@verdeplante.id</div></div>
+<div class="info-item"><i class="fa-brands fa-whatsapp"></i><div><b>WhatsApp</b><a href="https://wa.me/6281234567890" target="_blank" rel="noopener">0812-3456-7890</a></div></div>
+<div class="info-item"><i class="fa-solid fa-clock"></i><div><b>Jam Operasional</b>Senin - Minggu, 09.00 - 18.00 WIB</div></div>
+<div class="social" style="margin-top:20px"><a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" style="background:var(--forest);color:#fff"><i class="fa-brands fa-instagram"></i></a><a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok" style="background:var(--forest);color:#fff"><i class="fa-brands fa-tiktok"></i></a><a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" style="background:var(--forest);color:#fff"><i class="fa-brands fa-facebook-f"></i></a></div></div>
+<form class="box" id="f" novalidate><h3>Kirim Pesan</h3><div id="fe" class="alert err-box" style="display:none"></div>
+<div class="fg"><label for="name">Nama</label><input id="name" required></div><div class="fg"><label for="email">Email</label><input id="email" type="email" required></div>
+<div class="fg"><label for="subject">Subjek</label><input id="subject" required></div><div class="fg"><label for="message">Pesan</label><textarea id="message" rows="5" required></textarea></div>
+<button class="btn btn-primary btn-block" type="submit">Kirim Pesan</button></form></div></section>
+
+<div id="footer"></div>
+<script src="js/db.js"></script><script src="js/layout.js"></script>
+<script>
+
+const u=VP.me();if(u){document.getElementById('name').value=u.name;email.value=u.email;}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();const er=[];
+ if(v('name').length<2)er.push('Nama wajib diisi.');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))er.push('Format email tidak valid.');
+ if(v('subject').length<3)er.push('Subjek minimal 3 karakter.');if(v('message').length<10)er.push('Pesan minimal 10 karakter.');
+ const b=document.getElementById('fe');if(er.length){b.innerHTML=er.join('<br>');b.style.display='block';return;}b.style.display='none';
+ const m=VP.msgs();m.push({id:VP.nextId(m),name:v('name'),email:v('email'),subject:v('subject'),message:v('message'),read:false,createdAt:new Date().toISOString()});VP.set(VP.K.msgs,m);
+ VP.toast('Pesan terkirim. Terima kasih!');subject.value='';message.value='';};
+
+</script></body></html>
